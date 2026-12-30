@@ -1,0 +1,12 @@
+.env
+.venv/
+.venv-1/
+__pycache__/
+*.py[cod]
+backup_before_design_discovery/
+
+# Local development and recovery files
+backend/diagnose_gemini.py
+backend/list_models.py
+backend/test_gemini.py
+frontend/index_before_recovery.html

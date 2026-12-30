@@ -1,0 +1,514 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="BriefReady turns unclear project ideas into clear, actionable requirements.">
+    <title>BriefReady | Project Brief Review</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="app-container">
+
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">B</div>
+                <div>
+                    <h2>BriefReady</h2>
+                    <span>PROJECT BRIEF REVIEW</span>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <p class="sidebar-label">WORKSPACE</p>
+                <a href="#" class="nav-item active">
+                    <span class="nav-icon">▤</span>
+                    New Analysis
+                </a>
+            </div>
+
+            <div class="sidebar-bottom">
+                <div class="sidebar-note">
+                    <div class="note-icon">✦</div>
+                    <div>
+                        <strong>Clarity starts here.</strong>
+                        <p>Turn vague ideas into actionable briefs.</p>
+                    </div>
+                </div>
+                <p class="team-label">BUILT BY CLARITYFORGE</p>
+            </div>
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <p class="breadcrumb">Workspace <span>/</span> New Analysis</p>
+                </div>
+                <div class="topbar-right">
+                    <span class="status-indicator"></span>
+                    <span>Analysis workspace</span>
+                </div>
+            </header>
+
+            <section class="page-content">
+
+                <div class="welcome-section">
+                    <div class="eyebrow">PROJECT REQUIREMENT ANALYSIS</div>
+                    <h1>Let's make your idea <span>clear.</span></h1>
+                    <p class="welcome-description">
+                        Paste your project request below. BriefReady will help identify
+                        confirmed requirements, unclear statements and missing information.
+                    </p>
+                </div>
+
+                <section class="input-card">
+                    <div class="card-heading">
+                        <div>
+                            <h2>Project request</h2>
+                            <p>Start with the original description provided by your client.</p>
+                        </div>
+                        <span class="step-label">STEP 01</span>
+                    </div>
+
+                    <label for="projectRequest">YOUR PROJECT DESCRIPTION</label>
+
+                    <textarea
+                        id="projectRequest"
+                        placeholder="Example: Build a modern clothing website. It should be simple and customers should be able to order easily..."
+                        maxlength="10000"
+                    ></textarea>
+
+                    <div class="input-footer">
+                        <span id="wordCount">0 words</span>
+                        <span>Maximum 10,000 characters</span>
+                    </div>
+
+                    <div class="input-actions">
+                        <p id="inputMessage" class="input-message"></p>
+                        <button id="analyzeBtn" class="primary-button">
+                            <span>Analyze Request</span>
+                            <span class="button-arrow">→</span>
+                        </button>
+                    </div>
+                </section>
+
+                <section id="resultsSection" class="results-section hidden">
+
+                    <div class="results-heading">
+                        <div>
+                            <span class="eyebrow">ANALYSIS REPORT</span>
+                            <h2>Your project breakdown</h2>
+                            <p>Review what is clear and what needs clarification.</p>
+                        </div>
+                        <span id="analysisStatus" class="analysis-status">Analysis complete</span>
+                    </div>
+
+                    <div class="summary-grid">
+                        <div class="summary-card confirmed-summary">
+                            <span>CONFIRMED</span>
+                            <strong id="confirmedCount">0</strong>
+                            <p>Identified requirements</p>
+                        </div>
+                        <div class="summary-card unclear-summary">
+                            <span>UNCLEAR</span>
+                            <strong id="unclearCount">0</strong>
+                            <p>Needs clarification</p>
+                        </div>
+                        <div class="summary-card missing-summary">
+                            <span>MISSING</span>
+                            <strong id="missingCount">0</strong>
+                            <p>Information not provided</p>
+                        </div>
+                    </div>
+
+                    <div class="result-card">
+                        <div class="result-card-heading">
+                            <div>
+                                <span class="result-number">01</span>
+                                <h3>Confirmed requirements</h3>
+                            </div>
+                            <span class="result-tag confirmed-tag">CONFIRMED</span>
+                        </div>
+                        <div id="confirmedList" class="result-list"></div>
+                    </div>
+
+                    <div class="result-card">
+                        <div class="result-card-heading">
+                            <div>
+                                <span class="result-number">02</span>
+                                <h3>Unclear requirements</h3>
+                            </div>
+                            <span class="result-tag unclear-tag">NEEDS CLARITY</span>
+                        </div>
+                        <div id="unclearList" class="result-list"></div>
+                    </div>
+
+                    <div class="result-card">
+                        <div class="result-card-heading">
+                            <div>
+                                <span class="result-number">03</span>
+                                <h3>Missing information</h3>
+                            </div>
+                            <span class="result-tag missing-tag">NOT PROVIDED</span>
+                        </div>
+                        <div id="missingList" class="result-list"></div>
+                    </div>
+
+                    <div class="result-card">
+                        <div class="result-card-heading">
+                            <div>
+                                <span class="result-number">04</span>
+                                <h3>Questions for the client</h3>
+                            </div>
+                            <span class="result-tag question-tag">FOLLOW UP</span>
+                        </div>
+                        <div id="questionsList" class="result-list"></div>
+
+                        <div id="clientAnswersList" class="client-answers-list"></div>
+
+                        <button type="button" id="submitClientAnswersBtn" class="primary-btn">
+                            Submit Client Answers
+                        </button>
+
+                        <p id="clientAnswersStatus" role="status"></p>
+
+                        <div id="clarificationResult" class="clarification-result hidden"></div>
+                    </div>
+
+                    <div class="result-card">
+                        <div class="result-card-heading">
+                            <div>
+                                <span class="result-number">05</span>
+                                <h3>Expected deliverables</h3>
+                            </div>
+                            <span class="result-tag confirmed-tag">DELIVERABLES</span>
+                        </div>
+                        <div id="deliverablesList" class="result-list"></div>
+                    </div>
+
+                    <div class="result-card">
+                        <div class="result-card-heading">
+                            <div>
+                                <span class="result-number">06</span>
+                                <h3>Project constraints</h3>
+                            </div>
+                            <span class="result-tag unclear-tag">CONSTRAINTS</span>
+                        </div>
+                        <div id="constraintsList" class="result-list"></div>
+                    </div>
+
+                    <div class="result-card">
+                        <div class="result-card-heading">
+                            <div>
+                                <span class="result-number">07</span>
+                                <h3>Dates and deadlines</h3>
+                            </div>
+                            <span class="result-tag question-tag">TIMELINE</span>
+                        </div>
+                        <div id="datesList" class="result-list"></div>
+                    </div>
+
+                    <div class="result-card">
+                        <div class="result-card-heading">
+                            <div>
+                                <span class="result-number">08</span>
+                                <h3>Assigned responsibilities</h3>
+                            </div>
+                            <span class="result-tag brief-tag">RESPONSIBILITIES</span>
+                        </div>
+                        <div id="responsibilitiesList" class="result-list"></div>
+                    </div>
+
+                    <div class="result-card" id="intentCheckSection">
+                        <div class="result-card-heading">
+                            <div>
+                                <span class="result-number">09</span>
+                                <h3>IntentCheck – AI interpretation review</h3>
+                            </div>
+                            <span class="result-tag question-tag">USER REVIEW</span>
+                        </div>
+
+                        <p class="intent-intro">
+                            Gemini suggests possible meanings for unclear wording.
+                            Review the evidence and choose an interpretation only if
+                            it matches the client's actual intention. Suggestions are
+                            not confirmed requirements until approved.
+                        </p>
+
+                        <div id="intentChecksList" class="result-list">
+                            <p class="empty-result">
+                                IntentCheck suggestions will appear here after analysis.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="result-card" id="visualIntentSection">
+                        <div class="result-card-heading">
+                            <div>
+                                <span class="result-number">10</span>
+                                <h3>Visual IntentCheck – Design preferences</h3>
+                            </div>
+                            <span class="result-tag">VISUAL REVIEW</span>
+                        </div>
+
+                        <p class="intent-intro">
+                            Help the client communicate the visual direction they prefer.
+                            These examples are design references, not interfaces that must
+                            be copied exactly.
+                        </p>
+
+                        <div class="visual-question">
+                            <h4>Which visual direction is closest to your idea?</h4>
+                            <p>Select the reference that best represents the appearance
+                            you have in mind.</p>
+                        </div>
+
+                        <div id="visualOptions" class="visual-options">
+
+                            <label class="visual-option">
+                                <input type="radio" name="visualPreference" value="minimal">
+                                <div class="visual-preview preview-minimal">
+                                    <div class="preview-nav"></div>
+                                    <div class="preview-heading"></div>
+                                    <div class="preview-products">
+                                        <span></span><span></span><span></span>
+                                    </div>
+                                </div>
+                                <strong>Minimal & Clean</strong>
+                                <p>Simple layouts, whitespace and clean typography.</p>
+                            </label>
+
+                            <label class="visual-option">
+                                <input type="radio" name="visualPreference" value="streetwear">
+                                <div class="visual-preview preview-streetwear">
+                                    <div class="preview-nav"></div>
+                                    <div class="preview-heading"></div>
+                                    <div class="preview-products">
+                                        <span></span><span></span><span></span>
+                                    </div>
+                                </div>
+                                <strong>Bold & Streetwear</strong>
+                                <p>Bold typography, strong contrast and expressive layouts.</p>
+                            </label>
+
+                            <label class="visual-option">
+                                <input type="radio" name="visualPreference" value="soft">
+                                <div class="visual-preview preview-soft">
+                                    <div class="preview-nav"></div>
+                                    <div class="preview-heading"></div>
+                                    <div class="preview-products">
+                                        <span></span><span></span><span></span>
+                                    </div>
+                                </div>
+                                <strong>Soft & Minimal</strong>
+                                <p>Gentle colours, subtle styling and a calm appearance.</p>
+                            </label>
+
+                            <label class="visual-option">
+                                <input type="radio" name="visualPreference" value="editorial">
+                                <div class="visual-preview preview-editorial">
+                                    <div class="preview-nav"></div>
+                                    <div class="preview-heading"></div>
+                                    <div class="preview-products">
+                                        <span></span><span></span><span></span>
+                                    </div>
+                                </div>
+                                <strong>Editorial & Premium</strong>
+                                <p>Large visual areas, spacious layouts and premium styling.</p>
+                            </label>
+
+                            <label class="visual-option visual-custom-option">
+                                <input type="radio" name="visualPreference" value="custom">
+                                <div class="visual-custom-preview">
+                                    <span>+</span>
+                                    <strong>My own design idea</strong>
+                                </div>
+                                <strong>None of these match what I have in mind.</strong>
+                                <p>Describe the visual direction you actually want.</p>
+                            </label>
+
+                        </div>
+
+                        <div id="visualCustomArea" class="visual-custom-area hidden">
+
+    <h4>My Own Design</h4>
+    <p>Share your design idea by explaining it or uploading a reference image.</p>
+
+    <div class="custom-design-modes">
+        <label class="custom-design-mode">
+            <input type="radio" name="customDesignMode" value="explain">
+            <span>
+                <strong>Explain My Design</strong>
+                <small>Describe the appearance and layout you want.</small>
+            </span>
+        </label>
+
+        <label class="custom-design-mode">
+            <input type="radio" name="customDesignMode" value="upload">
+            <span>
+                <strong>Upload a Design Reference</strong>
+                <small>Upload an image or screenshot as a reference.</small>
+            </span>
+        </label>
+    </div>
+
+    <div id="explainDesignArea" class="hidden">
+        <label for="visualCustomText">Describe your preferred design</label>
+        <textarea id="visualCustomText"
+            placeholder="Describe your preferred colours, layout, typography, navigation and other design details."></textarea>
+    </div>
+
+    <div id="uploadDesignArea" class="hidden">
+        <label for="visualReferenceImage">Upload a design image or screenshot</label>
+        <input type="file" id="visualReferenceImage" accept="image/png,image/jpeg,image/webp">
+
+        <div id="visualImagePreview" class="hidden">
+            <img id="visualPreviewImage" alt="Uploaded design reference preview">
+            <button type="button" id="removeVisualImage" class="secondary-button">Remove image</button>
+        </div>
+
+        <label for="visualExtraMessage">Extra information or message</label>
+        <textarea id="visualExtraMessage"
+            placeholder="Mention any changes, preferences or details you want us to consider."></textarea>
+    </div>
+</div>
+
+                        
+
+<div class="website-gallery">
+
+    <div class="gallery-heading">
+        <h4>Explore Real Website References</h4>
+        <p>Discover real websites and select visual references that match the client's preferred direction.</p>
+    </div>
+
+    <div class="gallery-controls">
+        <label for="designSearchStyle">Choose a visual style</label>
+        <select id="designSearchStyle">
+            <option value="minimal">Minimal & Clean</option>
+            <option value="streetwear">Streetwear & Bold</option>
+            <option value="soft">Soft & Pastel</option>
+            <option value="editorial">Editorial & Luxury</option>
+        </select>
+
+        <label for="designSearchQuery">Search websites</label>
+        <div class="gallery-search-row">
+            <input
+                id="designSearchQuery"
+                type="text"
+                placeholder="Search keywords, e.g. modern fashion store"
+            >
+            <button type="button" id="searchDesignWebsites" class="primary-button">
+                Search websites
+            </button>
+        </div>
+    </div>
+
+    <p id="designGalleryStatus" class="gallery-status" role="status">
+        Choose a style or enter keywords to discover website references.
+    </p>
+
+    <div class="gallery-selection-mode">
+        <label for="designSelectionMode">How would you like to select references?</label>
+        <select id="designSelectionMode">
+            <option value="single">Use one complete website</option>
+            <option value="multiple">Combine different website sections</option>
+        </select>
+        <p id="designSelectionHint"></p>
+    </div>
+
+    <div id="designGalleryResults" class="design-gallery-results"></div>
+
+    <button type="button" id="loadMoreDesigns" class="secondary-button hidden">
+        Load more
+    </button>
+
+    <div class="selected-design-references">
+        <div class="selected-design-heading">
+            <h4>Selected website references</h4>
+            <span id="selectedDesignCount" class="selected-design-count">0 selected</span>
+        </div>
+        <div id="selectedDesignList"></div>
+    </div>
+
+    <div class="gallery-extra-message">
+        <label for="designReferenceMessage">Additional instructions</label>
+        <textarea
+            id="designReferenceMessage"
+            placeholder="Tell us what you like about these references..."
+        ></textarea>
+    </div>
+
+</div>
+
+<div id="designPreviewModal" class="design-preview-modal hidden">
+    <div class="design-preview-dialog">
+        <button type="button" id="closeDesignPreview" class="secondary-button">
+            Close
+        </button>
+        <h3 id="designPreviewTitle"></h3>
+        <p id="designPreviewDomain"></p>
+        <p id="designPreviewLoading">Capturing website screenshot...</p>
+        <img id="designPreviewImage" class="hidden" alt="Website preview">
+        <p id="designPreviewError" class="hidden" role="alert"></p>
+        <a
+            id="designPreviewLink"
+            class="secondary-button"
+            target="_blank"
+            rel="noopener noreferrer"
+        >Open original website</a>
+    </div>
+</div>
+
+<div class="visual-actions">
+                            <button type="button" id="saveVisualPreference"
+                                class="primary-button">
+                                Confirm visual preference
+                            </button>
+                            <span id="visualFeedback" class="intent-feedback"></span>
+                        </div>
+
+                        <p class="intent-feedback">
+                            Your selection records a visual preference only.
+                            Functional requirements such as payment, login and checkout
+                            must be clarified separately.
+                        </p>
+                    </div>
+                    <div class="result-card brief-card">
+                        <div class="result-card-heading">
+                            <div>
+                                <span class="result-number">11</span>
+                                <h3>Editable project brief</h3>
+                            </div>
+                            <span class="result-tag brief-tag">YOUR DRAFT</span>
+                        </div>
+                        <p class="brief-description">
+                            Review and edit this summary before sharing it.
+                        </p>
+                        <textarea id="editableBrief" class="editable-brief"
+                            aria-label="Editable project brief"></textarea>
+                        <div class="brief-actions">
+                            <span id="copyMessage" class="copy-message"></span>
+                            <button id="copyBtn" class="secondary-button">Copy brief ↗</button>
+                        </div>
+                    </div>
+
+                </section>
+
+                <footer class="page-footer">
+                    <span>BriefReady · Turning unclear ideas into clear requirements.</span>
+                    <span>ClarityForge © 2026</span>
+                </footer>
+
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+<script src="design-gallery.js"></script>
+</body>
+</html>
+
+
+
