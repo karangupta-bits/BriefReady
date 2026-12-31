@@ -109,10 +109,59 @@ function addBriefSection(lines, heading, items) {
 }
 
 function createBrief(data) {
-    const confirmed = data.confirmed_requirements || [];
-    const unclear = data.unclear_requirements || [];
-    const missing = data.missing_information || [];
-    const questions = data.client_questions || [];
+    const review = data.clarification_review || {};
+    const checks = data.intent_checks || [];
+
+    const approvedChecks = checks.filter(item =>
+        item.decision_status === "approved" ||
+        item.decision_status === "edited"
+    );
+
+    const confirmed = [...(data.confirmed_requirements || [])];
+
+    const unclear = (data.unclear_requirements || []).filter(item => {
+        const statement = (item.statement || "").toLowerCase();
+        const evidence = (item.evidence || "").toLowerCase();
+
+        return !approvedChecks.some(check => {
+            const term = (check.vague_term || "").toLowerCase().trim();
+            return term && (statement.includes(term) || evidence.includes(term));
+        });
+    });
+
+    const accepted = review.client_confirmed_requirements || [];
+
+    accepted.forEach(item => {
+        const requirement = (item.requirement || "").trim();
+
+        if (requirement && !confirmed.some(existing =>
+            (existing.requirement || "").toLowerCase() === requirement.toLowerCase()
+        )) {
+            confirmed.push({
+                requirement,
+                evidence: "Confirmed by client clarification"
+            });
+        }
+    });
+
+    const acceptedQuestions = accepted.map(item =>
+        (item.source_question || "").trim().toLowerCase()
+    );
+
+    const questions = (data.client_questions || []).filter(item =>
+        !acceptedQuestions.includes((item.question || "").trim().toLowerCase())
+    );
+
+    const missing = (data.missing_information || []).filter(item => {
+        const information = (item.information || "").toLowerCase();
+
+        if (!information.includes("payment")) return true;
+
+        return !accepted.some(answer => {
+            const source = (answer.source_question || "").toLowerCase();
+            return source.includes("payment");
+        });
+    });
 
     const lines = [
         "PROJECT BRIEF REVIEW",
@@ -127,7 +176,7 @@ function createBrief(data) {
     if (confirmed.length) {
         confirmed.forEach((item, index) => {
             lines.push(`${index + 1}. ${item.requirement}`);
-            lines.push(`   Evidence: ${item.evidence}`);
+            if (item.evidence) lines.push(`   Evidence: ${item.evidence}`);
         });
     } else {
         lines.push("No confirmed requirements identified.");
@@ -165,7 +214,7 @@ function createBrief(data) {
             lines.push(`   Priority: ${item.priority}`);
         });
     } else {
-        lines.push("No questions generated.");
+        lines.push("No unanswered original questions.");
     }
 
     addBriefSection(lines, "EXPECTED DELIVERABLES", data.deliverables);
@@ -176,7 +225,7 @@ function createBrief(data) {
     lines.push(
         "",
         "NOTE",
-        "This draft contains extracted information and unresolved questions.",
+        "This brief distinguishes confirmed information from unresolved decisions.",
         "Unconfirmed details must be reviewed with the client before implementation."
     );
 
@@ -621,6 +670,57 @@ function renderClientQuestions() {
                 )
         ];
 
+        // Organise confirmed requirements without adding new scope.
+        const moduleRules = [
+            { name: "Product and Catalogue", terms: /product|catalog|item|clothing|shirt|trouser|jean|jacket/i },
+            { name: "Ordering and Shopping", terms: /order|ordering|cart|checkout|purchase|buy/i },
+            { name: "Payments", terms: /payment|pay|upi|card|cash on delivery|cod|gateway/i },
+            { name: "Design and User Interface", terms: /visual|design|style|appearance|layout|interface|colour|color|font/i },
+            { name: "User Accounts", terms: /account|login|sign.?up|register|authentication|profile/i },
+            { name: "Delivery and Fulfilment", terms: /delivery|shipping|dispatch|tracking|fulfilment|fulfillment/i }
+        ];
+
+        const functionalModules = new Map();
+
+        uniqueConfirmedItems.forEach(item => {
+            const matchedModule = moduleRules.find(module =>
+                module.terms.test(item)
+            );
+
+            const moduleName = matchedModule
+                ? matchedModule.name
+                : "General Requirements";
+
+            if (!functionalModules.has(moduleName)) {
+                functionalModules.set(moduleName, []);
+            }
+
+            functionalModules.get(moduleName).push(item);
+        });
+
+        const moduleLines = [];
+
+        if (functionalModules.size) {
+            for (const [moduleName, requirements] of functionalModules) {
+                moduleLines.push(moduleName);
+
+                requirements.forEach((requirement, index) => {
+                    moduleLines.push(`  ${index + 1}. ${requirement}`);
+                });
+
+                moduleLines.push("");
+            }
+        } else {
+            moduleLines.push("No confirmed requirements available for module grouping.");
+        }
+
+        // Create verification points only from confirmed requirements.
+        const acceptanceCriteria = uniqueConfirmedItems.length
+            ? uniqueConfirmedItems.map((item, index) =>
+                `${index + 1}. Verify that the implementation satisfies: ${item}`
+            )
+            : ["Acceptance criteria cannot be prepared until requirements are confirmed."];
+
         const finalBrief = [
             "",
             "",
@@ -630,22 +730,34 @@ function renderClientQuestions() {
             "ORIGINAL CLIENT REQUEST",
             currentAnalysisData.original_request,
             "",
-            "CONFIRMED PROJECT REQUIREMENTS",
-            ...(uniqueConfirmedItems.length
-                ? uniqueConfirmedItems.map((item, index) => `${index + 1}. ${item}`)
-                : ["No confirmed requirements yet."]),
+            "CONFIRMED FUNCTIONAL MODULES",
+            ...moduleLines,
+            "ACCEPTANCE CRITERIA",
+            ...acceptanceCriteria,
+            "",
+            "IMPLEMENTATION PRIORITIES",
+            "Priority assignments have not been confirmed. Discuss and agree on implementation order before scheduling development.",
             "",
             "CONFIRMED VISUAL DIRECTION",
             currentAnalysisData.visual_preference?.title ||
                 "No visual direction confirmed.",
             "",
-            "UNRESOLVED DECISIONS ? CLIENT FOLLOW-UP REQUIRED",
+            "UNRESOLVED DECISIONS - CLIENT FOLLOW-UP REQUIRED",
             ...(unresolvedItems.length
                 ? unresolvedItems.map((item, index) => `${index + 1}. ${item}`)
                 : ["No unresolved client questions reported."]),
             "",
+            "DEVELOPMENT READINESS",
+            (
+                unresolvedItems.length > 0 ||
+                getVisualConsistencyConflicts(currentAnalysisData).length > 0
+            )
+                ? "Status: More clarification needed"
+                : "Status: Ready for developer review",
+            "",
             "DEVELOPER HANDOVER NOTE",
-            "Use the confirmed requirements as the current agreed scope.",
+            "Use only confirmed requirements as the agreed project scope.",
+            "Treat acceptance criteria as verification points for those requirements.",
             "Do not assume or implement unresolved decisions without client confirmation."
         ];
 
@@ -958,6 +1070,7 @@ function saveIntentDecision(check, decision, optionId, interpretation) {
     editableBrief.value = createBrief(currentAnalysisData);
 
     renderIntentChecks();
+    refreshVisualConsistency();
 }
 
 
@@ -1029,7 +1142,23 @@ createBrief = function(data) {
         brief += `\nREADINESS: ${review.readiness_status || "Review required"}\n`;
     }
 
-    brief += "Status: Client confirmed\n";
+    const visualConflicts = getVisualConsistencyConflicts(data);
+
+    brief += "\n\nVISUAL CONSISTENCY REVIEW\n";
+
+    if (visualConflicts.length) {
+        brief += "Status: Client review required\n";
+        visualConflicts.forEach((conflict, index) => {
+            brief += `${index + 1}. Potential conflict involving "${conflict.term}".\n`;
+            brief += `   Approved interpretation: ${conflict.interpretation}\n`;
+            brief += `   Confirmed visual preference: ${conflict.preference}\n`;
+        });
+        brief += "Action: Ask the client to resolve the difference before finalizing the visual direction.\n";
+    } else {
+        brief += "No opposing visual directions detected by the consistency check.\n";
+        brief += "Status: Client confirmed\n";
+    }
+
     brief += "Note: The reference represents the client's preference, not an exact interface specification.\n";
 
     return brief;
@@ -1069,6 +1198,129 @@ const visualDescriptions = {
         description: "Large visual areas, spacious layouts and premium styling."
     }
 };
+
+
+function getVisualConsistencyConflicts(data) {
+    const preference = data.visual_preference;
+
+    if (!preference || preference.status !== "confirmed") {
+        return [];
+    }
+
+    const approved = (data.intent_checks || []).filter(item =>
+        item.decision_status === "approved" ||
+        item.decision_status === "edited"
+    );
+
+    const boldSignals = [
+        "bold", "high-contrast", "high contrast",
+        "large-scale typography", "large scale typography",
+        "dynamic layout", "striking typography",
+        "expressive layouts", "trendy visual"
+    ];
+
+    const minimalSignals = [
+        "minimal", "minimalist", "whitespace",
+        "white space", "understated typography",
+        "simple grids", "neutral color",
+        "clean typography", "clean layouts"
+    ];
+
+    const preferenceText =
+        `${preference.title || ""} ${preference.description || ""}`.toLowerCase();
+
+    const preferenceIsBold = boldSignals.some(term =>
+        preferenceText.includes(term)
+    );
+
+    const preferenceIsMinimal = minimalSignals.some(term =>
+        preferenceText.includes(term)
+    );
+
+    const conflicts = [];
+
+    approved.forEach(check => {
+        const interpretation = (
+            `${check.vague_term || ""} ` +
+            `${check.custom_interpretation || ""} ` +
+            `${(check.options || []).find(
+                option => option.option_id === check.selected_option_id
+            )?.description || ""}`
+        ).toLowerCase();
+
+        const intentIsBold = boldSignals.some(term =>
+            interpretation.includes(term)
+        );
+
+        const intentIsMinimal = minimalSignals.some(term =>
+            interpretation.includes(term)
+        );
+
+        if (
+            (intentIsBold && preferenceIsMinimal) ||
+            (intentIsMinimal && preferenceIsBold)
+        ) {
+            conflicts.push({
+                term: check.vague_term || "Approved interpretation",
+                interpretation: check.custom_interpretation ||
+                    (check.options || []).find(
+                        option => option.option_id === check.selected_option_id
+                    )?.description || "",
+                preference: preference.title
+            });
+        }
+    });
+
+    return conflicts;
+}
+
+function refreshVisualConsistency() {
+    if (!currentAnalysisData) return;
+
+    let notice = document.getElementById("visualConsistencyNotice");
+
+    if (!notice) {
+        notice = document.createElement("div");
+        notice.id = "visualConsistencyNotice";
+        notice.className = "visual-consistency-notice";
+
+        visualFeedback.insertAdjacentElement("afterend", notice);
+    }
+
+    const conflicts = getVisualConsistencyConflicts(currentAnalysisData);
+
+    notice.replaceChildren();
+
+    if (!conflicts.length) {
+        notice.classList.add("hidden");
+        return;
+    }
+
+    notice.classList.remove("hidden");
+
+    const heading = document.createElement("strong");
+    heading.textContent = "Visual direction needs review";
+
+    const message = document.createElement("p");
+    message.textContent =
+        "Your approved IntentCheck interpretation and confirmed visual preference may point in different directions.";
+
+    const details = document.createElement("ul");
+
+    conflicts.forEach(conflict => {
+        const item = document.createElement("li");
+        item.textContent =
+            `${conflict.term}: ${conflict.interpretation} ` +
+            `Your selected visual preference: ${conflict.preference}.`;
+        details.appendChild(item);
+    });
+
+    const instruction = document.createElement("p");
+    instruction.textContent =
+        "Please review these choices with the client before treating the visual direction as finalized.";
+
+    notice.append(heading, message, details, instruction);
+}
 
 visualOptions.addEventListener("change", function(event) {
     if (event.target.name !== "visualPreference") return;
@@ -1219,7 +1471,8 @@ saveVisualButton.addEventListener("click", function() {
 
     editableBrief.value = createBrief(currentAnalysisData);
 
+    refreshVisualConsistency();
+
     visualFeedback.textContent = "Visual preference confirmed and added to the project brief.";
     saveVisualButton.textContent = "Update visual preference";
 });
-

@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 from backend.design_discovery import (
     search_design_websites,
     capture_website_screenshot,
+    search_individual_design_images,
 )
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -69,4 +70,36 @@ def get_design_screenshot(request: ScreenshotRequest):
         raise HTTPException(
             status_code=502,
             detail=f"Screenshot capture failed: {type(error).__name__}: {error}",
+        )
+
+
+
+class DesignImageSearchRequest(BaseModel):
+    query: str = Field(min_length=2, max_length=200)
+    source_url: str = Field(default="", max_length=2000)
+    page: int = Field(default=1, ge=1)
+    limit: int = Field(default=12, ge=1, le=24)
+
+
+@router.post("/images")
+def search_design_images(request: DesignImageSearchRequest):
+    try:
+        results = search_individual_design_images(
+            query=request.query,
+            limit=12,
+        )
+
+        return {
+            "status": "success",
+            "count": len(results),
+            "results": results,
+        }
+
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Design image discovery failed: {type(error).__name__}: {error}",
         )

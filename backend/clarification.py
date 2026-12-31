@@ -148,6 +148,18 @@ Return valid JSON only, using this exact structure:
                     f"Clarification response is missing: {field}"
                 )
 
+        # Readiness must follow the actual unresolved client decisions.
+        unresolved = result.get("unresolved_questions", [])
+
+        if not isinstance(unresolved, list):
+            raise RuntimeError("Invalid unresolved questions in clarification response.")
+
+        result["readiness_status"] = (
+            "More clarification needed"
+            if unresolved
+            else "Ready for developer review"
+        )
+
         result["submitted_answers"] = submitted
         result["status"] = "completed"
 
