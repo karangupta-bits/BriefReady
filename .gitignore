@@ -10,3 +10,11 @@ backend/diagnose_gemini.py
 backend/list_models.py
 backend/test_gemini.py
 frontend/index_before_recovery.html
+
+# Local VS Code settings
+.vscode/
+
+# Development backup files
+backend/*_before_*.py
+frontend/*_before_*.js
+frontend/*_before_*.html
